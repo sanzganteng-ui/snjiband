@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SENJII BAN GEN1 | MT BAND & AUTO REPORT</title>
+    <!-- EmailJS Library for Client-Side Email -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 30% 10%, #0a0505, #000000);
+            min-height: 100vh;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(255,0,50,0.08) 0px, rgba(255,0,50,0.08) 1px, transparent 1px, transparent 4px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            background: #0a0a0ae6;
+            backdrop-filter: blur(8px);
+            border: 2px solid #ff004c;
+            border-radius: 32px;
+            box-shadow: 0 0 35px #ff004c80, inset 0 0 5px #ff004c;
+            padding: 28px 24px;
+            max-width: 800px;
+            width: 100%;
+            z-index: 2;
+        }
+
+        h1 {
+            font-size: 2rem;
+            text-align: center;
+            color: #ff004c;
+            text-shadow: 0 0 6px #ff004c, 0 0 12px #ff004c;
+            letter-spacing: -2px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #ffaa33;
+            border-bottom: 1px dashed #ff004c;
+            display: inline-block;
+            width: auto;
+            margin: 10px auto 20px;
+            padding-bottom: 6px;
+            font-weight: bold;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            color: #ff3366;
+            font-weight: bold;
+            border-left: 4px solid #ff004c;
+            padding-left: 12px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            background: #111;
+            border: 1px solid #ff3366;
+            padding: 12px 15px;
+            color: #0f0;
+            font-family: monospace;
+            font-size: 1rem;
+            border-radius: 16px;
+            outline: none;
+            transition: 0.1s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #ff004c;
+            box-shadow: 0 0 12px #ff004c;
+            background: #000;
+        }
+
+        .mode-switch {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0 10px;
+            background: #111;
+            padding: 10px;
+            border-radius: 40px;
+            border: 1px solid #ff3366;
+        }
+
+        .mode-switch label {
+            flex: 1;
+            text-align: center;
+            margin: 0;
+            border: none;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 30px;
+            transition: 0.2s;
+        }
+
+        input[type="radio"] {
+            display: none;
+        }
+
+        input[type="radio"]:checked + span {
+            background: #ff004c;
+            color: #fff;
+            box-shadow: 0 0 10px #ff004c;
+            padding: 8px 15px;
+            border-radius: 30px;
+        }
+
+        .mode-switch span {
+            display: block;
+            padding: 8px 15px;
+            border-radius: 30px;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0 10px;
+        }
+
+        button {
+            background: #ff004c20;
+            border: 1.5px solid #ff3366;
+            color: #ff3366;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: monospace;
+            font-size: 1.1rem;
+            flex: 1;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #ff3366;
+            color: #000;
+            box-shadow: 0 0 19px #ff3366;
+        }
+
+        .danger {
+            border-color: #ffaa33;
+            color: #ffaa33;
+        }
+        .danger:hover {
+            background: #ffaa33;
+            color: #000;
+        }
+
+        .report-buttons {
+            display: flex;
+            gap: 12px;
+            margin: 10px 0;
+        }
+        .report-buttons button {
+            background: #ff004c20;
+            border-color: #ffaa33;
+        }
+
+        .hasil-area {
+            margin-top: 30px;
+            background: #050505cc;
+            border-radius: 24px;
+            padding: 18px;
+            border-left: 8px solid #ff004c;
+        }
+
+        .hasil-area h3 {
+            color: #ffaa33;
+            margin-bottom: 12px;
+        }
+
+        #bandTextOutput {
+            background: #000000aa;
+            padding: 15px;
+            border-radius: 20px;
+            color: #0f0;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 350px;
+            overflow-y: auto;
+            border: 1px dashed #ff3366;
+        }
+
+        .copy-btn, .email-config {
+            margin-top: 12px;
+            background: transparent;
+            border: 1px solid #0f0;
+            color: #0f0;
+            padding: 6px 15px;
+            width: auto;
+            font-size: 0.8rem;
+        }
+
+        .status-msg {
+            margin-top: 10px;
+            padding: 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .status-success {
+            background: #00ff4120;
+            color: #00ff41;
+            border: 1px solid #00ff41;
+        }
+
+        .status-error {
+            background: #ff004c20;
+            color: #ff004c;
+            border: 1px solid #ff004c;
+        }
+
+        .note {
+            font-size: 0.7rem;
+            margin-top: 20px;
+            text-align: center;
+            color: #ff6680;
+        }
+
+        .badge {
+            background: #ff004c30;
+            border-radius: 30px;
+            display: inline-block;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            margin-bottom: 12px;
+        }
+
+        .config-section {
+            background: #111;
+            border-radius: 20px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 1px dashed #ff3366;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌀 VORTEX BAN GENERATOR 🌀</h1>
+    <div style="text-align:center;"><span class="badge">⚡ AUTO REPORT + EMAIL KIRIM ⚡</span></div>
+    <p class="sub">「 Generate teks banned WA + Send ke WhatsApp Support + Auto Report 」</p>
+
+    <!-- MODE SELECTOR -->
+    <div class="mode-switch">
+        <label>
+            <input type="radio" name="mode" value="auto" checked> <span>🤖 MODE AUTO (V1/V2/FC)</span>
+        </label>
+        <label>
+            <input type="radio" name="mode" value="custom"> <span>✍️ MODE CUSTOM (MT BUATAN LU)</span>
+        </label>
+    </div>
+
+    <!-- SECTION AUTO (default) -->
+    <div id="autoSection">
+        <label>📞 Nomor WhatsApp:</label>
+        <input type="text" id="nomor" placeholder="contoh: 62xxx atau 08123456789" value="6281234567890">
+        
+        <label>💀 Type:</label>
+        <input type="text" id="type" placeholder="contoh: judi, porn, pembunuhan, narkoba" value="judi">
+        
+        <label>🔧 Method:</label>
+        <input type="text" id="method" placeholder="method v1 / v2 / fake chat" value="method v1">
+    </div>
+
+    <!-- SECTION CUSTOM -->
+    <div id="customSection" style="display: none;">
+        <label>📝 MT/TEKS BUATAN LU:</label>
+        <textarea id="customText" rows="6" placeholder="Tulis teks band versi lu sendiri...\nGunakan {nomor} untuk nomor target"></textarea>
+        <small style="color:#ffaa33;">💡 Gunakan <code>{nomor}</code> di teks lu, nanti diganti otomatis.</small>
+    </div>
+
+    <!-- Konfigurasi Email (Bisa diisi manual) -->
+    <div class="config-section">
+        <label>📧 EMAIL CONFIG (EmailJS)</label>
+        <input type="text" id="emailjs_service" placeholder="EmailJS Service ID" value="service_xxxxx">
+        <input type="text" id="emailjs_template" placeholder="EmailJS Template ID" value="template_xxxxx">
+        <input type="text" id="emailjs_userid" placeholder="EmailJS Public Key" value="user_xxxxx">
+        <small style="color:#888;">Register gratis di emailjs.com, trus masukin ID nya disini.</small>
+        
+        <label>📤 ALAMAT EMAIL WHATSAPP SUPPORT:</label>
+        <select id="waEmail">
+            <option value="grievance_officer_wa@support.whatsapp.com">Grievance Officer (grievance_officer_wa@support.whatsapp.com)</option>
+            <option value="support@support.whatsapp.com">Account Appeal (support@support.whatsapp.com)</option>
+            <option value="wa@support.whatsapp.com">Report (wa@support.whatsapp.com)</option>
+            <option value="support@whatsapp.com">General Support (support@whatsapp.com)</option>
+        </select>
+    </div>
+
+    <div class="row">
+        <button id="generateBtn">🔥 GENERATE TEKS 🔥</button>
+        <button id="copyBtn" class="danger">📋 COPY TEKS</button>
+    </div>
+
+    <div class="report-buttons">
+        <button id="sendEmailBtn">✉️ KIRIM KE EMAIL WA SUPPORT</button>
+        <button id="autoReportBtn">🤖 AUTO REPORT (MULTI EMAIL)</button>
+    </div>
+
+    <div class="hasil-area">
+        <h3>💬 HASIL MT / TEKS BAND :</h3>
+        <div id="bandTextOutput">
+            ⚠️ Pilih mode & tekan GENERATE ⚠️
+        </div>
+        <div id="statusMsg" class="status-msg"></div>
+    </div>
+    <div class="note">
+        🧨 Fitur Email pake EmailJS, registrasi gratis di emailjs.com. <br>
+        🦈 @sanzGrengseng | X-BrutalTech | BISA LANGSUNG REPORT KE WA SUPPORT!
+    </div>
+</div>
+
+<script>
+    // Initialize EmailJS
+    emailjs.init("user_xxxxx"); // default init, nanti di update dari input
+
+    let currentText = "";
+    let methodV1Counter = 0;
+    let lastMethod = "";
+
+    // DOM Elements
+    const autoSection = document.getElementById('autoSection');
+    const customSection = document.getElementById('customSection');
+    const modeRadios = document.querySelectorAll('input[name="mode"]');
+    const nomorInput = document.getElementById('nomor');
+    const typeInput = document.getElementById('type');
+    const methodInput = document.getElementById('method');
+    const customTextarea = document.getElementById('customText');
+    const generateBtn = document.getElementById('generateBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const sendEmailBtn = document.getElementById('sendEmailBtn');
+    const autoReportBtn = document.getElementById('autoReportBtn');
+    const outputDiv = document.getElementById('bandTextOutput');
+    const statusDiv = document.getElementById('statusMsg');
+    const emailjsService = document.getElementById('emailjs_service');
+    const emailjsTemplate = document.getElementById('emailjs_template');
+    const emailjsUserid = document.getElementById('emailjs_userid');
+    const waEmailSelect = document.getElementById('waEmail');
+
+    // Toggle mode
+    function toggleMode() {
+        const selected = document.querySelector('input[name="mode"]:checked').value;
+        if (selected === 'auto') {
+            autoSection.style.display = 'block';
+            customSection.style.display = 'none';
+        } else {
+            autoSection.style.display = 'none';
+            customSection.style.display = 'block';
+        }
+    }
+    modeRadios.forEach(radio => radio.addEventListener('change', toggleMode));
+    toggleMode();
+
+    // Bersihin nomor
+    function cleanNumber(raw) {
+        let cleaned = raw.replace(/\s+/g, '').replace(/[-()+]/g, '');
+        if (cleaned.startsWith('0')) cleaned = '62' + cleaned.substring(1);
+        if (cleaned.startsWith('+')) cleaned = cleaned.substring(1);
+        cleaned = cleaned.replace(/[^0-9]/g, '');
+        return cleaned.length < 10 ? raw : cleaned;
+    }
+
+    // AUTO GENERATE (dengan V2 logic)
+    function generateAutoText(nomor, tipe, methodRaw) {
+        let methodLower = methodRaw.toLowerCase();
+        let nomorBersih = cleanNumber(nomor) || nomor;
+        let finalMethod = methodLower;
+        
+        if (methodLower.includes("method v1") || methodLower === "v1") {
+            if (lastMethod === "v1") methodV1Counter++;
+            else methodV1Counter = 1;
+            if (methodV1Counter >= 2) {
+                finalMethod = "method v2";
+                methodV1Counter = 0;
+            }
+            lastMethod = "v1";
+        } else {
+            methodV1Counter = 0;
+            lastMethod = methodLower;
+            finalMethod = methodLower;
+        }
+        
+        const typeUpper = tipe.toUpperCase();
+        let teks = "";
+        if (finalMethod.includes("v2")) {
+            teks = `⚠️⚠️ [ VORSENZ BAN V2 ] ⚠️⚠️\n\nNomor: ${nomorBersih}\nType: ${typeUpper}\nSTATUS: BANNED PERMANENT!!\n\nLaporan massal terkirim ke WhatsApp Support.\nKategori: ${typeUpper} ILEGAL LEVEL MAX.\nTindakan: Akun ${nomorBersih} akan dihapus.\n`;
+        } 
+        else if (finalMethod.includes("fake chat") || finalMethod.includes("fc")) {
+            teks = `📱 [ FAKE CHAT BAN METHOD ] 📱\n\nTarget: ${nomorBersih}\nType: ${typeUpper}\n\nLaporan: "${nomorBersih} menyebarkan konten ${typeUpper}. Tolong ban permanen."\n\n✅ Status: FAKE REPORT terkirim.`;
+        }
+        else {
+            teks = `🔥🔥 [ VORSENZ BAN V1 ] 🔥🔥\n\nNomor: ${nomorBersih}\nKategori: ${typeUpper}\n\nLaporan: ${nomorBersih} melanggar aturan WhatsApp karena ${typeUpper}.\n\n🚨 Laporan sudah dikirim ke support.`;
+        }
+        teks += `\n\n━━━━━━━━━━━━━━━━━━━━━━━\n🦈 VORSENZ  SANXI🦈`;
+        return teks;
+    }
+
+    // CUSTOM GENERATE
+    function generateCustomText(customMsg, nomor) {
+        let nomorBersih = cleanNumber(nomor) || nomor;
+        let hasil = customMsg.replace(/\{nomor\}/g, nomorBersih);
+        if (!hasil.trim()) hasil = "⚠️ TEKS KOSONG!";
+        return hasil;
+    }
+
+    function updateOutput() {
+        const mode = document.querySelector('input[name="mode"]:checked').value;
+        if (mode === 'auto') {
+            let nomor = nomorInput.value.trim();
+            let tipe = typeInput.value.trim();
+            let method = methodInput.value.trim();
+            if (!nomor) {
+                outputDiv.innerHTML = "❌ NOMOR KOSONG!";
+                return;
+            }
+            if (!tipe) tipe = "tidak ditentukan";
+            if (!method) method = "method v1";
+            currentText = generateAutoText(nomor, tipe, method);
+            outputDiv.innerHTML = currentText.replace(/\n/g, '<br>');
+        } 
+        else {
+            let customMsg = customTextarea.value;
+            let nomor = nomorInput.value.trim();
+            if (!customMsg) {
+                outputDiv.innerHTML = "❌ TEKS CUSTOM KOSONG!";
+                return;
+            }
+            currentText = generateCustomText(customMsg, nomor || "NOMOR_KOSONG");
+            outputDiv.innerHTML = currentText.replace(/\n/g, '<br>');
+        }
+    }
+
+    generateBtn.addEventListener('click', updateOutput);
+    
+    copyBtn.addEventListener('click', () => {
+        if (!currentText || currentText.includes("KOSONG")) {
+            statusDiv.innerHTML = "❌ GA ADA TEKS, GENERATE DULU!";
+            statusDiv.className = "status-msg status-error";
+            return;
+        }
+        navigator.clipboard.writeText(currentText).then(() => {
+            statusDiv.innerHTML = "✅ TEKS BERHASIL DI COPY!";
+            statusDiv.className = "status-msg status-success";
+            setTimeout(() => statusDiv.innerHTML = "", 3000);
+        }).catch(() => {
+            statusDiv.innerHTML = "❌ GAGAL COPY!";
+            statusDiv.className = "status-msg status-error";
+        });
+    });
+
+    // Send Email via EmailJS
+    async function sendEmailUsingEmailJS(toEmail, subject, message) {
+        const serviceId = emailjsService.value.trim();
+        const templateId = emailjsTemplate.value.trim();
+        const userId = emailjsUserid.value.trim();
+        
+        if (!serviceId || !templateId || !userId || serviceId === "service_xxxxx") {
+            statusDiv.innerHTML = "❌ SETTING EmailJS DULU! Daftar di emailjs.com, masukin Service ID, Template ID, & Public Key.";
+            statusDiv.className = "status-msg status-error";
+            return false;
+        }
+        
+        emailjs.init(userId);
+        
+        const templateParams = {
+            to_email: toEmail,
+            subject: subject,
+            message: message,
+            from_name: "Vorsenz X Report System"
+        };
+        
+        try {
+            await emailjs.send(serviceId, templateId, templateParams);
+            return true;
+        } catch (error) {
+            console.error("EmailJS Error:", error);
+            return false;
+        }
+    }
+
+    // Kirim ke satu email
+    sendEmailBtn.addEventListener('click', async () => {
+        if (!currentText || currentText.includes("KOSONG")) {
+            statusDiv.innerHTML = "❌ TEKS KOSONG! GENERATE DULU.";
+            statusDiv.className = "status-msg status-error";
+            return;
+        }
+        
+        const targetEmail = waEmailSelect.value;
+        const nomorTarget = nomorInput.value.trim() || "Unknown";
+        const subject = `REPORT ABUSE: ${nomorTarget} - Violation WhatsApp Terms`;
+        
+        statusDiv.innerHTML = "⏳ MENGIRIM EMAIL...";
+        statusDiv.className = "status-msg";
+        
+        const success = await sendEmailUsingEmailJS(targetEmail, subject, currentText);
+        
+        if (success) {
+            statusDiv.innerHTML = `✅ EMAIL BERHASIL DIKIRIM KE ${targetEmail}`;
+            statusDiv.className = "status-msg status-success";
+        } else {
+            statusDiv.innerHTML = `❌ GAGAL KIRIM EMAIL! Cek config EmailJS atau koneksi.`;
+            statusDiv.className = "status-msg status-error";
+        }
+        setTimeout(() => {
+            if (statusDiv.innerHTML.includes("BERHASIL") || statusDiv.innerHTML.includes("GAGAL")) {
+                setTimeout(() => statusDiv.innerHTML = "", 5000);
+            }
+        }, 1000);
+    });
+
+    // AUTO REPORT ke semua email WhatsApp
+    autoReportBtn.addEventListener('click', async () => {
+        if (!currentText || currentText.includes("KOSONG")) {
+            statusDiv.innerHTML = "❌ TEKS KOSONG! GENERATE DULU.";
+            statusDiv.className = "status-msg status-error";
+            return;
+        }
+        
+        const waEmails = [
+            "grievance_officer_wa@support.whatsapp.com",
+            "support@support.whatsapp.com",
+            "wa@support.whatsapp.com",
+            "support@whatsapp.com"
+        ];
+        
+        const nomorTarget = nomorInput.value.trim() || "Unknown";
+        const subject = `URGENT REPORT: ${nomorTarget} - Terms of Service Violation`;
+        
+        statusDiv.innerHTML = `⏳ MENGIRIM AUTO REPORT KE ${waEmails.length} EMAIL... JANGAN TUTUP!`;
+        statusDiv.className = "status-msg";
+        
+        let successCount = 0;
+        let failCount = 0;
+        
+        for (const email of waEmails) {
+            const success = await sendEmailUsingEmailJS(email, subject, currentText);
+            if (success) successCount++;
+            else failCount++;
+            statusDiv.innerHTML = `⏳ Progress: ${successCount + failCount}/${waEmails.length} | Berhasil: ${successCount} | Gagal: ${failCount}`;
+            await new Promise(r => setTimeout(r, 500));
+        }
+        
+        if (successCount > 0) {
+            statusDiv.innerHTML = `✅ AUTO REPORT SELESAI! Berhasil: ${successCount} email | Gagal: ${failCount}`;
+            statusDiv.className = "status-msg status-success";
+        } else {
+            statusDiv.innerHTML = `❌ AUTO REPORT GAGAL TOTAL! Cek config EmailJS.`;
+            statusDiv.className = "status-msg status-error";
+        }
+        setTimeout(() => {
+            if (statusDiv.innerHTML.includes("SELESAI") || statusDiv.innerHTML.includes("GAGAL")) {
+                setTimeout(() => statusDiv.innerHTML = "", 6000);
+            }
+        }, 2000);
+    });
+
+    // Default custom text
+    customTextarea.value = `⚠️⚠️ REPORT ABUSE WHATSAPP ⚠️⚠️
+
+Saya melaporkan nomor {nomor} karena melanggar Terms of Service WhatsApp.
+
+Alasan: Menyebarkan konten ilegal (judi/pornografi/narkoba) dan melakukan spam massal.
+
+Bukti sudah tersedia. Mohon segera di-ban permanen.
+
+Terima kasih.
+
+– VORSENZ REPORT SYSTEM –`;
+    
+    setTimeout(() => updateOutput(), 100);
+</script>
+</body>
+</html>
